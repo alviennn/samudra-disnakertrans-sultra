@@ -444,7 +444,13 @@
     { id: '07b', label: '07B · Profil Perusahaan & Lowongan Aktif' },
     { id: '08a', label: '08A · Tersimpan & Arsip Tanda Terima' },
     { id: '08b', label: '08B · Pengaturan Akun & Privasi UU PDP' },
-    { id: '08c', label: '08C · Profil Saya & CV SAMUDRA (Menu Utama)' }
+    { id: '08c', label: '08C · Profil Saya & CV SAMUDRA (Menu Utama)' },
+    { id: 'p03', label: 'P-03 (S-07) · Dashboard Ringkasan Perusahaan' },
+    { id: 'p02', label: 'P-02 (S-08) · Verifikasi Legalitas & Profil Perusahaan' },
+    { id: 'p04a', label: 'P-04A (S-09A) · Kelola Lowongan Perusahaan' },
+    { id: 'p04b', label: 'P-04B (S-09B) · Buat Lowongan Baru (Nasional)' },
+    { id: 'p05', label: 'P-05 (S-10) · Pelamar Internal & Drawer Triase' },
+    { id: 'p06', label: 'P-06 (S-11) · Rekap Agregat Lowongan Eksternal' }
   ];
 
   const CV_CATALOG = {
@@ -562,5 +568,112 @@
     }
   ];
 
-  window.SamudraData = { SULTRA_REGIONS, NATIONAL_LOCATION, JOB_LOCATIONS, COMPANIES, JOBS, SCREENS, CV_CATALOG, JOB_FAIRS };
+  const GAP_TAXONOMY = [
+    { id: 'gap-skill', label: 'Kompetensi teknis belum sesuai syarat posisi' },
+    { id: 'gap-exp', label: 'Pengalaman kerja lapangan belum mencukupi' },
+    { id: 'gap-cert', label: 'Sertifikasi / lisensi wajib belum dimiliki (SIO, K3, BNSP)' },
+    { id: 'gap-edu', label: 'Jenjang pendidikan atau jurusan belum sesuai' },
+    { id: 'gap-comp', label: 'Ekspektasi gaji atau jadwal shift belum cocok' },
+    { id: 'gap-loc', label: 'Kesiapan lokasi penempatan belum sesuai' }
+  ];
+
+  const EMPLOYER_APPLICANTS = [
+    {
+      id: 'app-1',
+      jobId: 'job-1',
+      name: 'Budi Santoso',
+      initials: 'BS',
+      city: 'Kota Kendari (74.71)',
+      education: 'SMK Teknik Alat Berat',
+      experience: '4 tahun · Operator Excavator PC200',
+      source: 'Profil SAMUDRA',
+      matchScore: 92,
+      appliedAt: '15 Des 2026',
+      status: 'pending',
+      phone: '0812-4567-8901',
+      email: 'budi.santoso@email.id',
+      skills: ['Excavator PC200', 'SIO Alat Berat', 'K3 Umum', 'Perawatan Hidrolik', 'Inspeksi P2H'],
+      certs: ['SIO Operator Excavator Kelas 2 (Kemnaker RI)', 'Sertifikat K3 Umum'],
+      gaps: [],
+      note: ''
+    },
+    {
+      id: 'app-2',
+      jobId: 'job-1',
+      name: 'La Ode Rahmat',
+      initials: 'LR',
+      city: 'Kab. Konawe (74.02)',
+      education: 'SMK Teknik Mesin',
+      experience: '2 tahun · Asisten Operator Alat Berat',
+      source: 'Profil SAMUDRA',
+      matchScore: 84,
+      appliedAt: '14 Des 2026',
+      status: 'continued',
+      phone: '0852-9910-3342',
+      email: 'laode.rahmat@email.id',
+      skills: ['Excavator PC200', 'Inspeksi P2H', 'K3 Umum'],
+      certs: ['Sertifikat K3 Umum'],
+      gaps: [],
+      note: 'Dijadwalkan tes praktik alat berat di site Morosi.'
+    },
+    {
+      id: 'app-3',
+      jobId: 'job-2',
+      name: 'Wa Ode Siti Nurhaliza',
+      initials: 'WS',
+      city: 'Kota Kendari (74.71)',
+      education: 'S1 Kesehatan Masyarakat',
+      experience: '3 tahun · Staf K3 Proyek',
+      source: 'CV PDF Privat',
+      matchScore: 88,
+      appliedAt: '13 Des 2026',
+      status: 'pending',
+      phone: '0821-8840-2190',
+      email: 'waode.siti@email.id',
+      skills: ['K3 Umum', 'Inspeksi Keselamatan', 'Pelaporan Insiden'],
+      certs: ['AK3 Umum Kemnaker RI'],
+      gaps: [],
+      note: ''
+    },
+    {
+      id: 'app-4',
+      jobId: 'job-2',
+      name: 'Ardiansyah Pratama',
+      initials: 'AP',
+      city: 'Kab. Konawe Selatan (74.05)',
+      education: 'D3 Teknik Lingkungan',
+      experience: '1 tahun · Staf Administrasi Lapangan',
+      source: 'Profil SAMUDRA',
+      matchScore: 67,
+      appliedAt: '12 Des 2026',
+      status: 'rejected',
+      phone: '0813-4119-7702',
+      email: 'ardiansyah.p@email.id',
+      skills: ['Pelaporan Insiden', 'Administrasi Proyek'],
+      certs: [],
+      gaps: ['gap-cert', 'gap-exp'],
+      note: 'Belum memiliki sertifikat AK3 Umum aktif.'
+    },
+    {
+      id: 'app-5',
+      jobId: 'job-3',
+      name: 'Nadia Kartika',
+      initials: 'NK',
+      city: 'Kota Kendari (74.71)',
+      education: 'SMA IPA',
+      experience: '2 tahun · Admin Gudang Distributor',
+      source: 'Profil SAMUDRA',
+      matchScore: 81,
+      appliedAt: '11 Des 2026',
+      status: 'pending',
+      phone: '0853-7721-5400',
+      email: 'nadia.kartika@email.id',
+      skills: ['Manajemen Stok', 'Administrasi Gudang', 'Spreadsheet'],
+      certs: [],
+      gaps: [],
+      note: ''
+    }
+  ];
+
+  window.SamudraData = { SULTRA_REGIONS, NATIONAL_LOCATION, JOB_LOCATIONS, COMPANIES, JOBS, SCREENS, CV_CATALOG, JOB_FAIRS, GAP_TAXONOMY, EMPLOYER_APPLICANTS };
 })();

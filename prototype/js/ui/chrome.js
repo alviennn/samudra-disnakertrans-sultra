@@ -17,6 +17,26 @@
         <span class="brand-agency">Disnakertrans Sultra</span>
       </a>`;
 
+    if (sc.startsWith('p0')) {
+      const co = getCompany(state.employer.companyId);
+      return `
+        <header class="site-navbar">
+          <div class="sultra-stripe"><span class="sultra-stripe__teal"></span><span class="sultra-stripe__gold"></span></div>
+          <div class="navbar-inner">
+            ${brand}
+            <div class="row" style="gap:10px">
+              <span class="status-text status-text-brand">${icon('building', 'icon-sm')}<span>Portal Perusahaan</span></span>
+              <span class="muted" style="font-size:13px">·</span>
+              <span style="font-size:13.5px;font-weight:600;color:var(--text-primary)">${co.name}</span>
+            </div>
+            <div class="nav-right">
+              <a href="#04a" class="btn btn-sm btn-secondary" data-nav="04a">Portal Pencari Kerja</a>
+              <button type="button" class="btn btn-sm btn-ghost btn-nav-logout" data-logout aria-label="Keluar dari akun">${icon('log-out', 'icon-sm')}<span>Keluar</span></button>
+            </div>
+          </div>
+        </header>`;
+    }
+
     if (isAuthPublicNav) {
       const rightAuth = sc === '01c'
         ? `<span class="nav-hint-text">Baru di SAMUDRA?</span><a href="#01a" class="btn btn-sm btn-primary" data-nav="01a">Daftar Gratis</a>`

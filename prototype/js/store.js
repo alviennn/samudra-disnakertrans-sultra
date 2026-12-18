@@ -1,6 +1,6 @@
 /* Centralized Prototype State, Helpers & Navigation */
 (function () {
-  const { SULTRA_REGIONS, NATIONAL_LOCATION, COMPANIES, JOBS, SCREENS } = window.SamudraData;
+  const { SULTRA_REGIONS, NATIONAL_LOCATION, COMPANIES, JOBS, SCREENS, EMPLOYER_APPLICANTS } = window.SamudraData;
 
   const state = {
     screen: 's00',
@@ -160,7 +160,37 @@
     rsvpEventIds: [],
     pendingApply: null,
     applyNetError: false,
-    dockCollapsed: false
+    dockCollapsed: false,
+    employer: {
+      companyId: 'co-sen',
+      picName: 'Rendra Wijaya',
+      picRole: 'HR Recruitment Lead',
+      npwp: '02.419.882.1-811.000',
+      address: 'Kawasan Industri Morosi, Jl. Poros Kendari - Unaaha Km 34, Kab. Konawe',
+      jobFilterChannel: 'Semua Kanal',
+      jobFilterStatus: 'Semua Status',
+      triageJobId: 'all',
+      triageStatus: 'all',
+      applicants: EMPLOYER_APPLICANTS.map(a => ({ ...a, gaps: [...a.gaps] })),
+      selectedApplicantId: 'app-1',
+      drawerOpen: false,
+      newJobChannel: 'internal',
+      newJobPlatform: 'LinkedIn',
+      recapJobId: 'job-11',
+      externalRecaps: {
+        'job-11': {
+          clicks: 64,
+          preRedirectTopGaps: ['Sertifikat K3 Listrik Kemnaker (42%)', 'Perawatan Panel PLC (31%)'],
+          totalApplied: 28,
+          interviewed: 9,
+          hired: 2,
+          rejected: 17,
+          saved: false,
+          updatedAt: 'Belum dikirim',
+          gapCounts: { 'gap-skill': 4, 'gap-exp': 3, 'gap-cert': 7, 'gap-edu': 1, 'gap-comp': 1, 'gap-loc': 1 }
+        }
+      }
+    }
   };
 
   function getCompany(id) {

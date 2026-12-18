@@ -65,7 +65,7 @@
   window.SamudraScreens['07b'] = function () {
     const co = getCompany(state.selectedCompanyId);
     const coJobs = JOBS.filter(j => j.companyId === co.id);
-    const coverImg = co.coverImage || 'assets/company-cover-sen.jpg';
+    const coverImg = state.companyCovers[co.id] || co.coverImage || 'assets/company-cover-sen.jpg';
     return `
       <main id="main-content" class="page-shell">
         <section class="company-cover-hero ${coverImg ? 'has-cover' : ''}">

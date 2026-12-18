@@ -1,6 +1,6 @@
 /* SAMUDRA Prototype Orchestrator & Clean Delegated Event Bus (~145 lines) */
 (function () {
-  const { NATIONAL_LOCATION, SCREENS, CV_CATALOG } = window.SamudraData;
+  const { NATIONAL_LOCATION, SCREENS, CV_CATALOG, JOBS, GAP_TAXONOMY } = window.SamudraData;
   const { state, AUTH_ONLY_SCREENS, getCompany, getJob, showToast, scrollToSection, navigate, requireLoginForApply, resumePendingApply, logout } = window.SamudraStore;
   const { renderNavbar, renderModalHost, renderProtoDock } = window.SamudraChrome;
 
@@ -56,6 +56,7 @@
   /* Single delegated click listener */
   appEl.addEventListener('click', e => {
     if (e.target.id === 'modal-backdrop') { state.activeModal = null; render(); return; }
+    if (e.target.id === 'emp-drawer-backdrop') { state.employer.drawerOpen = false; render(); return; }
     const locMenu = document.getElementById('loc-menu');
     const locBox = document.getElementById('loc-combobox');
     if (locMenu && locBox) {
@@ -93,7 +94,7 @@
         if (inp) inp.setAttribute('aria-expanded', 'false');
       }
     }
-    const el = e.target.closest('[data-nav],[data-logout],[data-scroll-jobfair],[data-open-event],[data-rsvp-event],[data-open-job],[data-start-apply],[data-open-company],[data-select-job],[data-toggle-save],[data-remove-closed],[data-trigger-redirect],[data-trigger-report],[data-close-modal],[data-confirm-redirect],[data-report-reason],[data-confirm-report],[data-auth-role],[data-toggle-pass],[data-toast],[data-prof-tab],[data-toggle-more-bio],[data-toggle-opt-docs],[data-remove-photo],[data-toggle-exp-form],[data-edit-exp],[data-add-exp],[data-del-exp],[data-toggle-edu-form],[data-edit-edu],[data-toggle-edu-score],[data-add-edu],[data-del-edu],[data-toggle-cert-form],[data-edit-cert],[data-remove-cert-img],[data-add-cert],[data-del-cert],[data-add-lang],[data-del-lang],[data-print-cv],[data-del-skill],[data-add-skill],[data-del-cv],[data-sim-upload-cv],[data-clear-filters],[data-apply-source],[data-submit-apply],[data-copy-ref],[data-saved-tab],[data-proto-step],[data-proto-toggle],[data-rescan-ocr],[data-toggle-net-err]');
+    const el = e.target.closest('[data-nav],[data-logout],[data-scroll-jobfair],[data-open-event],[data-rsvp-event],[data-open-job],[data-start-apply],[data-open-company],[data-select-job],[data-toggle-save],[data-remove-closed],[data-trigger-redirect],[data-trigger-report],[data-close-modal],[data-confirm-redirect],[data-report-reason],[data-confirm-report],[data-auth-role],[data-toggle-pass],[data-toast],[data-prof-tab],[data-toggle-more-bio],[data-toggle-opt-docs],[data-remove-photo],[data-toggle-exp-form],[data-edit-exp],[data-add-exp],[data-del-exp],[data-toggle-edu-form],[data-edit-edu],[data-toggle-edu-score],[data-add-edu],[data-del-edu],[data-toggle-cert-form],[data-edit-cert],[data-remove-cert-img],[data-add-cert],[data-del-cert],[data-add-lang],[data-del-lang],[data-print-cv],[data-del-skill],[data-add-skill],[data-del-cv],[data-sim-upload-cv],[data-clear-filters],[data-apply-source],[data-submit-apply],[data-copy-ref],[data-saved-tab],[data-proto-step],[data-proto-toggle],[data-rescan-ocr],[data-toggle-net-err],[data-emp-open-drawer],[data-emp-close-drawer],[data-emp-toggle-job],[data-emp-filter-triage],[data-emp-open-recap],[data-emp-reset-cover]');
     if (!el) return;
     if (el.tagName === 'A') e.preventDefault();
 
@@ -380,6 +381,30 @@
       state.applyNetError = !state.applyNetError;
       return render();
     }
+    if (d.empOpenDrawer) {
+      state.employer.selectedApplicantId = d.empOpenDrawer;
+      state.employer.drawerOpen = true;
+      if (state.screen !== 'p05') return navigate('p05');
+      return render();
+    }
+    if (d.empCloseDrawer !== undefined) { state.employer.drawerOpen = false; return render(); }
+    if (d.empToggleJob) {
+      const job = getJob(d.empToggleJob);
+      job.status = job.status === 'closed' ? 'open' : 'closed';
+      if (job.status === 'closed' && job.channel === 'external') {
+        showToast('Lowongan eksternal ditutup. Jangan lupa lengkapi Rekap Agregat untuk Disnakertrans.');
+      } else {
+        showToast(job.status === 'closed' ? 'Lowongan berhasil ditutup.' : 'Lowongan dibuka kembali.');
+      }
+      return render();
+    }
+    if (d.empFilterTriage) { state.employer.triageJobId = d.empFilterTriage; state.employer.drawerOpen = false; return navigate('p05'); }
+    if (d.empOpenRecap) { state.employer.recapJobId = d.empOpenRecap; return navigate('p06'); }
+    if (d.empResetCover !== undefined) {
+      delete state.companyCovers[state.employer.companyId];
+      showToast('Foto sampul dikembalikan ke default (tersinkron ke halaman publik 07B).');
+      return render();
+    }
   });
 
   /* Delegated submit, input & change listeners */
@@ -388,10 +413,21 @@
     if (!form) return;
     e.preventDefault();
     const id = form.dataset.form;
-    if (id === '01a') { state.user.email = document.getElementById('reg-email').value || state.user.email; showToast('Kode OTP 6 digit dikirim via Resend.'); navigate('01b'); }
+    if (id === '01a') {
+      if (state.authRole === 'employer') {
+        state.isLoggedIn = true;
+        showToast('Akun Perusahaan dibuat. Lanjutkan verifikasi NIB, NPWP, dan profil.');
+        return navigate('p02');
+      }
+      state.user.email = document.getElementById('reg-email').value || state.user.email; showToast('Kode OTP 6 digit dikirim via Resend.'); navigate('01b');
+    }
     else if (id === '01b') { showToast('Email terverifikasi. Lanjutkan verifikasi KTP.'); navigate('02a'); }
     else if (id === '01c') {
       state.isLoggedIn = true;
+      if (state.authRole === 'employer') {
+        showToast('Berhasil masuk ke Portal Perusahaan.');
+        return navigate('p03');
+      }
       showToast(state.pendingApply ? 'Berhasil masuk. Lanjutkan pengiriman lamaran Anda.' : 'Berhasil masuk sebagai Pencari Kerja.');
       resumePendingApply('04a');
     }
@@ -405,6 +441,82 @@
     }
     else if (id === '08c') { showToast('Perubahan pada Profil Saya & CV SAMUDRA berhasil disimpan.'); render(); }
     else if (id === 'jobs-search') { state.searchQuery = document.getElementById('jobs-q').value; state.searchRegion = document.getElementById('jobs-region').value.trim() || NATIONAL_LOCATION; render(); }
+    else if (id === 'emp-profile') {
+      const co = getCompany(state.employer.companyId);
+      co.name = document.getElementById('emp-name').value.trim() || co.name;
+      co.sector = document.getElementById('emp-sector').value || co.sector;
+      co.hrEmail = document.getElementById('emp-email').value.trim() || co.hrEmail;
+      co.hrPhone = document.getElementById('emp-phone').value.trim() || co.hrPhone;
+      co.location = document.getElementById('emp-loc').value.trim() || co.location;
+      co.about = document.getElementById('emp-about').value.trim() || co.about;
+      state.employer.picName = document.getElementById('emp-pic').value.trim() || state.employer.picName;
+      showToast('Profil perusahaan & kontak PIC resmi berhasil diperbarui.');
+      render();
+    }
+    else if (id === 'emp-new-job') {
+      const title = document.getElementById('nj-title').value.trim();
+      const loc = document.getElementById('nj-location').value.trim() || 'Kota Kendari (74.71)';
+      const isExt = state.employer.newJobChannel === 'external';
+      const platform = isExt ? (document.getElementById('nj-platform')?.value || 'LinkedIn') : undefined;
+      const newId = 'job-emp-' + Date.now();
+      const isSultra = /sulawesi tenggara|kendari|baubau|konawe|kolaka|muna|buton|bombana|wakatobi|74\./i.test(loc);
+      JOBS.unshift({
+        id: newId,
+        companyId: state.employer.companyId,
+        title,
+        province: isSultra ? 'Sulawesi Tenggara' : loc,
+        location: loc,
+        type: document.getElementById('nj-type').value || 'Penuh Waktu',
+        salary: document.getElementById('nj-salary').value.trim() || 'Kompetitif',
+        posted: 'Baru tayang',
+        channel: isExt ? 'external' : 'internal',
+        externalPlatform: platform,
+        externalUrl: isExt ? (document.getElementById('nj-url')?.value.trim() || 'https://www.linkedin.com/jobs') : undefined,
+        noCvRequired: Boolean(document.getElementById('nj-nocv')?.checked),
+        disabilityFriendly: Boolean(document.getElementById('nj-disab')?.checked),
+        matchScore: 86,
+        status: 'open',
+        skills: (document.getElementById('nj-skills').value || 'K3 Umum').split(',').map(s => s.trim()).filter(Boolean),
+        missingSkills: [],
+        description: document.getElementById('nj-desc').value.trim(),
+        requirements: ['Sesuai kualifikasi yang dicantumkan perusahaan.', 'Proses rekrutmen 100% gratis tanpa pungutan.']
+      });
+      if (isExt) {
+        state.employer.externalRecaps[newId] = {
+          clicks: 0, preRedirectTopGaps: ['Belum ada klik redirect'], totalApplied: 0, interviewed: 0, hired: 0, rejected: 0, saved: false, updatedAt: 'Belum dikirim',
+          gapCounts: { 'gap-skill': 0, 'gap-exp': 0, 'gap-cert': 0, 'gap-edu': 0, 'gap-comp': 0, 'gap-loc': 0 }
+        };
+      }
+      showToast(`Lowongan "${title}" dipublikasikan ke portal SAMUDRA.`);
+      navigate('p04a');
+    }
+    else if (id === 'emp-triage') {
+      const app = state.employer.applicants.find(a => a.id === state.employer.selectedApplicantId);
+      if (app) {
+        const chosen = form.querySelector('input[name="triage-status"]:checked')?.value || 'continued';
+        app.status = chosen;
+        app.gaps = chosen === 'rejected' ? [...form.querySelectorAll('input[name="triage-gap"]:checked')].map(el => el.value) : [];
+        app.note = (document.getElementById('triage-note')?.value || '').trim();
+        state.employer.drawerOpen = false;
+        showToast(`Keputusan triase "${chosen === 'continued' ? 'Dilanjutkan' : 'Tidak Dilanjutkan'}" tersimpan (tanpa notifikasi ke pelamar).`);
+        render();
+      }
+    }
+    else if (id === 'emp-recap') {
+      const jobId = state.employer.recapJobId;
+      const cur = state.employer.externalRecaps[jobId] || { clicks: 0, preRedirectTopGaps: [], gapCounts: {} };
+      cur.totalApplied = Number(document.getElementById('rc-total')?.value || 0);
+      cur.interviewed = Number(document.getElementById('rc-int')?.value || 0);
+      cur.hired = Number(document.getElementById('rc-hired')?.value || 0);
+      cur.rejected = Number(document.getElementById('rc-rej')?.value || 0);
+      cur.gapCounts = {};
+      GAP_TAXONOMY.forEach(g => { cur.gapCounts[g.id] = Number(document.getElementById('rc-' + g.id)?.value || 0); });
+      cur.saved = true;
+      cur.updatedAt = 'Terkirim 18 Des 2026';
+      state.employer.externalRecaps[jobId] = cur;
+      showToast('Rekap Agregat & Unified Gap Taxonomy terkirim ke laporan Disnakertrans.');
+      render();
+    }
   });
 
   appEl.addEventListener('input', e => {
@@ -471,6 +583,32 @@
     else if (t.dataset.toggleCertLife !== undefined) { snapshotCvDrafts(); state.cvUi.certLifetime = t.checked; render(); }
     else if (t.dataset.langLevel !== undefined) { state.cvUi.langLevel = t.value; render(); }
     else if (t.dataset.profField) { state.user[t.dataset.profField] = t.value; render(); }
+    else if (t.dataset.empJobChannel !== undefined) { state.employer.jobFilterChannel = t.value; render(); }
+    else if (t.dataset.empJobStatus !== undefined) { state.employer.jobFilterStatus = t.value; render(); }
+    else if (t.dataset.empTriageJob !== undefined) { state.employer.triageJobId = t.value; render(); }
+    else if (t.dataset.empTriageStatus !== undefined) { state.employer.triageStatus = t.value; render(); }
+    else if (t.dataset.empNjChannel) {
+      state.employer.newJobChannel = t.dataset.empNjChannel;
+      const extBox = document.getElementById('nj-ext-fields');
+      const urlInp = document.getElementById('nj-url');
+      const isExt = state.employer.newJobChannel === 'external';
+      if (extBox) extBox.hidden = !isExt;
+      if (urlInp) urlInp.required = isExt;
+    }
+    else if (t.dataset.empRecapJob !== undefined) { state.employer.recapJobId = t.value; render(); }
+    else if (t.dataset.empTriageChoice) {
+      const box = document.getElementById('triage-gap-box');
+      if (box) box.hidden = t.dataset.empTriageChoice !== 'rejected';
+    }
+    else if (t.dataset.empUploadCover !== undefined && t.files && t.files[0]) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.companyCovers[state.employer.companyId] = reader.result;
+        showToast('Foto sampul baru tersimpan & otomatis tersinkron ke halaman publik 07B.');
+        render();
+      };
+      reader.readAsDataURL(t.files[0]);
+    }
   });
 
   appEl.addEventListener('keydown', e => {
@@ -490,6 +628,7 @@
         if (inp) inp.setAttribute('aria-expanded', 'false');
       }
       if (state.activeModal) { state.activeModal = null; render(); }
+      if (state.employer.drawerOpen) { state.employer.drawerOpen = false; render(); }
     }
     if (e.altKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
