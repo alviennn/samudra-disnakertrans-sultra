@@ -1,0 +1,45 @@
+# Logs & local debug
+debug.log
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment & secrets (never commit credentials)
+.env
+.env.*
+!.env.example
+
+# Local caches & Playwright artifacts
+.playwright-cache/
+playwright-report/
+test-results/
+.cache/
+.tmp/
+
+# Node.js / Next.js / NestJS (upcoming app source)
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Python (SDD helper scripts)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
