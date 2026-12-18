@@ -535,7 +535,7 @@
                       : `<a href="#02a" class="btn btn-md btn-ghost" data-nav="02a">${icon('arrow-left')}<span>Kembali ke KTP</span></a>`}
                      ${nextStep
                       ? `<button type="button" class="btn btn-lg btn-primary" data-prof-tab="${nextStep.id}"><span>Lanjut: ${nextStep.title}</span>${icon('arrow-right')}</button>`
-                      : `<button type="submit" class="btn btn-lg btn-primary"><span>Selesai &amp; Mulai Cari Lowongan</span>${icon('arrow-right')}</button>`}`}
+                      : `<button type="submit" class="btn btn-lg btn-primary"><span>${state.pendingApply ? 'Selesai &amp; Lanjutkan Melamar' : 'Selesai &amp; Mulai Cari Lowongan'}</span>${icon('arrow-right')}</button>`}`}
               </div>
             </form>
 

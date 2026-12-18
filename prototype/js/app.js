@@ -1,7 +1,7 @@
 /* SAMUDRA Prototype Orchestrator & Clean Delegated Event Bus (~145 lines) */
 (function () {
   const { NATIONAL_LOCATION, SCREENS, CV_CATALOG } = window.SamudraData;
-  const { state, AUTH_ONLY_SCREENS, getCompany, getJob, showToast, scrollToSection, navigate, logout } = window.SamudraStore;
+  const { state, AUTH_ONLY_SCREENS, getCompany, getJob, showToast, scrollToSection, navigate, requireLoginForApply, resumePendingApply, logout } = window.SamudraStore;
   const { renderNavbar, renderModalHost, renderProtoDock } = window.SamudraChrome;
 
   function snapshotCvDrafts() {
@@ -120,7 +120,10 @@
       return render();
     }
     if (d.openJob) return navigate('05a', { jobId: d.openJob });
-    if (d.startApply) return navigate('06a', { jobId: d.startApply });
+    if (d.startApply) {
+      if (requireLoginForApply('internal', d.startApply)) return;
+      return navigate('06a', { jobId: d.startApply });
+    }
     if (d.openCompany) return navigate('07b', { companyId: d.openCompany });
     if (d.selectJob) {
       if (el.classList.contains('is-selected')) return;
@@ -136,7 +139,12 @@
       return render();
     }
     if (d.removeClosed) { state.closedSaved = state.closedSaved.filter(c => c.id !== d.removeClosed); showToast('Lowongan ditutup dihapus.'); return render(); }
-    if (d.triggerRedirect) { state.modalJobId = d.triggerRedirect; state.activeModal = 'redirect'; return render(); }
+    if (d.triggerRedirect) {
+      if (requireLoginForApply('external', d.triggerRedirect)) return;
+      state.modalJobId = d.triggerRedirect;
+      state.activeModal = 'redirect';
+      return render();
+    }
     if (d.triggerReport) { state.modalJobId = d.triggerReport; state.activeModal = 'report'; return render(); }
     if (d.closeModal !== undefined) { state.activeModal = null; return render(); }
     if (d.confirmRedirect) { state.activeModal = null; showToast('Klik Redirect Eksternal & Pre-Redirect Gap tercatat. Membuka situs resmi perusahaan...'); return render(); }
@@ -382,11 +390,19 @@
     const id = form.dataset.form;
     if (id === '01a') { state.user.email = document.getElementById('reg-email').value || state.user.email; showToast('Kode OTP 6 digit dikirim via Resend.'); navigate('01b'); }
     else if (id === '01b') { showToast('Email terverifikasi. Lanjutkan verifikasi KTP.'); navigate('02a'); }
-    else if (id === '01c') { state.isLoggedIn = true; showToast('Berhasil masuk sebagai Pencari Kerja.'); navigate('04a'); }
+    else if (id === '01c') {
+      state.isLoggedIn = true;
+      showToast(state.pendingApply ? 'Berhasil masuk. Lanjutkan pengiriman lamaran Anda.' : 'Berhasil masuk sebagai Pencari Kerja.');
+      resumePendingApply('04a');
+    }
     else if (id === '01d') { showToast('Kode OTP reset kata sandi dikirim ke email.'); navigate('01b'); }
     else if (id === '02a') { state.isLoggedIn = true; state.user.name = document.getElementById('ktp-name').value || state.user.name; state.user.city = document.getElementById('ktp-city').value || state.user.city; showToast('Identitas terverifikasi & foto KTP dihapus demi privasi.'); navigate('03'); }
     else if (id === '02b') { state.isLoggedIn = true; showToast('Verifikasi manual NIK & domisili Sultra berhasil.'); navigate('03'); }
-    else if (id === '03') { state.isLoggedIn = true; showToast('Onboarding selesai! Profil SAMUDRA tersimpan dan siap dipakai melamar.'); navigate('04a'); }
+    else if (id === '03') {
+      state.isLoggedIn = true;
+      showToast(state.pendingApply ? 'Akun & Profil SAMUDRA siap! Lanjutkan pengiriman lamaran Anda.' : 'Onboarding selesai! Profil SAMUDRA tersimpan dan siap dipakai melamar.');
+      resumePendingApply('04a');
+    }
     else if (id === '08c') { showToast('Perubahan pada Profil Saya & CV SAMUDRA berhasil disimpan.'); render(); }
     else if (id === 'jobs-search') { state.searchQuery = document.getElementById('jobs-q').value; state.searchRegion = document.getElementById('jobs-region').value.trim() || NATIONAL_LOCATION; render(); }
   });

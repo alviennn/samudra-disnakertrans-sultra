@@ -100,7 +100,7 @@
                       <div style="font-weight:700;font-size:15px">Operator Excavator &amp; Alat Berat</div>
                       <div class="sec" style="font-size:12.5px">Kab. Konawe (74.02) · Rp 5,5 - 7,2 jt/bln · Cocok 92%</div>
                     </div>
-                    <button type="button" class="btn btn-sm btn-primary btn-row-w" data-open-job="job-1">Lamar</button>
+                    <button type="button" class="btn btn-sm btn-primary btn-row-w" data-start-apply="job-1">Lamar</button>
                   </div>
                   <div class="mini-job-row">
                     <div>
@@ -108,7 +108,7 @@
                       <div style="font-weight:700;font-size:15px">Staf Administrasi Keuangan &amp; Pajak</div>
                       <div class="sec" style="font-size:12.5px">Kota Kendari (74.71) · Rp 4,2 - 5,0 jt/bln · Terverifikasi</div>
                     </div>
-                    <button type="button" class="btn btn-sm btn-primary btn-row-w" data-open-job="job-4">Lamar</button>
+                    <button type="button" class="btn btn-sm btn-primary btn-row-w" data-start-apply="job-4">Lamar</button>
                   </div>
                 </div>
               </div>

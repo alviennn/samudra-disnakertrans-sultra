@@ -158,6 +158,7 @@
     modalJobId: 'job-6',
     modalEventId: 'jf-kendari',
     rsvpEventIds: [],
+    pendingApply: null,
     applyNetError: false,
     dockCollapsed: false
   };
@@ -243,8 +244,33 @@
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
+  function requireLoginForApply(type, jobId) {
+    if (state.isLoggedIn) return false;
+    state.pendingApply = { type, jobId };
+    state.selectedJobId = jobId;
+    state.authRole = 'seeker';
+    showToast('Masuk atau buat akun terlebih dahulu untuk melamar lowongan ini.');
+    navigate('01c');
+    return true;
+  }
+
+  function resumePendingApply(defaultScreen) {
+    const pending = state.pendingApply;
+    state.pendingApply = null;
+    if (!pending) return navigate(defaultScreen || '04a');
+    if (pending.type === 'external') {
+      navigate('05a', { jobId: pending.jobId });
+      state.modalJobId = pending.jobId;
+      state.activeModal = 'redirect';
+      window.SamudraRender();
+      return;
+    }
+    navigate('06a', { jobId: pending.jobId });
+  }
+
   function logout() {
     state.isLoggedIn = false;
+    state.pendingApply = null;
     state.activeModal = null;
     showToast('Anda telah keluar dari akun SAMUDRA.');
     navigate('s00');
@@ -262,5 +288,5 @@
     return { checks, done, total: checks.length, pct: Math.round((done / checks.length) * 100) };
   }
 
-  window.SamudraStore = { state, AUTH_ONLY_SCREENS, getCompany, getJob, getFilteredJobs, escapeHtml, getExternalPlatformMeta, getProfileCompleteness, showToast, scrollToSection, navigate, logout };
+  window.SamudraStore = { state, AUTH_ONLY_SCREENS, getCompany, getJob, getFilteredJobs, escapeHtml, getExternalPlatformMeta, getProfileCompleteness, showToast, scrollToSection, navigate, requireLoginForApply, resumePendingApply, logout };
 })();

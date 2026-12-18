@@ -1,9 +1,24 @@
 /* Screens 01A-01D: Auth (Daftar, OTP 6 Digit, Masuk, Reset Password) */
 (function () {
-  const { state } = window.SamudraStore;
+  const { state, getJob, getCompany, escapeHtml } = window.SamudraStore;
   const icon = window.SamudraIcon;
 
   window.SamudraScreens = window.SamudraScreens || {};
+
+  function pendingApplyBanner(mode) {
+    if (!state.pendingApply) return '';
+    const job = getJob(state.pendingApply.jobId);
+    const co = getCompany(job.companyId);
+    const alt = mode === 'login'
+      ? 'Belum punya akun? <a href="#01a" data-nav="01a" style="font-weight:700;text-decoration:underline;color:inherit">Buat akun gratis</a>.'
+      : 'Sudah punya akun? <a href="#01c" data-nav="01c" style="font-weight:700;text-decoration:underline;color:inherit">Masuk di sini</a>.';
+    const actionText = mode === 'login' ? 'Masuk' : 'Buat akun Pencari Kerja';
+    return `
+      <div class="notice notice-info" role="status">
+        ${icon('info')}
+        <span>${actionText} untuk melanjutkan lamaran ke <strong>${escapeHtml(job.title)}</strong> (${escapeHtml(co.name)}). ${alt}</span>
+      </div>`;
+  }
 
   function roleSwitch() {
     return `
@@ -19,9 +34,10 @@
         <section class="auth-stage">
           <div class="auth-header">
             <h1>Mulai langkah <em>karier Anda</em></h1>
-            <p class="sec">Satu akun gratis untuk melamar lowongan terverifikasi di Sulawesi Tenggara.</p>
+            <p class="sec">Satu akun gratis untuk melamar lowongan terverifikasi di seluruh Indonesia (prioritas Sulawesi Tenggara).</p>
           </div>
           <form class="auth-card" data-form="01a">
+            ${pendingApplyBanner('register')}
             ${roleSwitch()}
             <div class="field">
               <label class="field-label" for="reg-email">Email aktif</label>
@@ -86,6 +102,7 @@
             <p class="sec">Masuk ke akun SAMUDRA Anda menggunakan Email dan kata sandi (tanpa OTP saat login).</p>
           </div>
           <form class="auth-card" data-form="01c">
+            ${pendingApplyBanner('login')}
             ${roleSwitch()}
             <div class="field">
               <label class="field-label" for="login-email">Email terdaftar</label>
