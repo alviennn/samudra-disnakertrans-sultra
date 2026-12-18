@@ -1,0 +1,136 @@
+/* SAMUDRA Design Tokens & Base Reset (DESIGN.md Rev v4.3 - 193 Figma Variables) */
+:root {
+  --bg-canvas: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F6F4F0;
+  --bg-masthead: #10323A;
+
+  --text-primary: #1C1917;
+  --text-secondary: #504B44;
+  --text-muted: #635C54;
+  --text-on-dark: #FFFFFF;
+  --text-on-dark-muted: #D2E1E4;
+
+  --brand-primary: #114B57;
+  --brand-hover: #0C3841;
+  --brand-soft: #E8F1F2;
+  --accent-gold: #B87D14;
+  --accent-gold-soft: #FDF3DC;
+  --accent-gold-text: #7A5108;
+
+  --overlay-scrim-strong: rgba(16, 50, 58, 0.88);
+  --overlay-scrim-mid: rgba(16, 50, 58, 0.56);
+  --overlay-frosted-bg: rgba(16, 50, 58, 0.44);
+  --overlay-frosted-border: rgba(255, 255, 255, 0.28);
+
+  --platform-linkedin: #0A4D8C;
+  --platform-linkedin-bg: #E6F0FA;
+  --platform-glints: #1E3A8A;
+  --platform-glints-bg: #E8EEFC;
+  --platform-siapkerja: #165B3F;
+  --platform-siapkerja-bg: #E2F3EB;
+
+  --border-subtle: #E5DFD5;
+  --border-control: #756E65;
+  --focus-ring: #114B57;
+
+  --status-success: #1F5C44;
+  --status-success-bg: #E3F2EB;
+  --status-match: #16533D;
+  --status-match-bg: #D9EFE5;
+  --status-warning: #7A5108;
+  --status-warning-bg: #FDF3DC;
+  --status-danger: #962828;
+  --status-danger-bg: #FCE8E8;
+  --status-danger-solid: #A93232;
+  --status-danger-hover: #8B2525;
+  --status-info: #125368;
+  --status-info-bg: #E3F1F5;
+
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --btn-h-sm: 36px;
+  --btn-h-md: 40px;
+  --btn-h-lg: 46px;
+  --input-h: 44px;
+  --textarea-h: 96px;
+  --otp-size: 56px;
+  --navbar-h: 80px;
+  --auth-card-w: 464px;
+  --search-dock-w: 1120px;
+
+  --r-control: 10px;
+  --r-card: 16px;
+  --r-card-lg: 20px;
+  --r-pill: 9999px;
+
+  --shadow-hover: 0 4px 16px rgba(16, 50, 58, 0.06);
+  --shadow-float: 0 10px 32px rgba(16, 50, 58, 0.08), 0 2px 6px rgba(16, 50, 58, 0.04);
+  --shadow-overlay: 0 18px 44px rgba(16, 50, 58, 0.16);
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --container-max: 1280px;
+  --container-mid: 1120px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+body {
+  margin: 0;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  min-height: 100vh;
+}
+h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); color: var(--text-primary); }
+p { margin: 0; }
+a { color: var(--brand-primary); text-decoration: none; cursor: pointer; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; }
+
+/* Safe default SVG icon sizing: prevents any icon from exploding */
+svg.icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: block;
+}
+svg.icon-xs { width: 13px; height: 13px; }
+svg.icon-sm { width: 14px; height: 14px; }
+svg.icon-md { width: 18px; height: 18px; }
+svg.icon-lg { width: 22px; height: 22px; }
+svg.icon-xl { width: 32px; height: 32px; }
+
+a[href], button:not(:disabled), select:not(:disabled), summary, label[for],
+input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), [role="button"] {
+  cursor: pointer;
+}
+button:disabled, input:disabled, select:disabled { cursor: not-allowed; opacity: 0.55; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+.skip-link {
+  position: absolute; left: -9999px; top: 8px; z-index: 100;
+  background: var(--bg-masthead); color: #fff; padding: 10px 18px;
+  border-radius: var(--r-pill); font-weight: 600; font-size: 14px;
+}
+.skip-link:focus { left: 16px; }
+
+/* Lean layout primitives */
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.tabular { font-variant-numeric: tabular-nums; }
+.muted { color: var(--text-muted); }
+.sec { color: var(--text-secondary); }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.stack-sm { display: flex; flex-direction: column; gap: 10px; }
+.stack-lg { display: flex; flex-direction: column; gap: 24px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.between { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

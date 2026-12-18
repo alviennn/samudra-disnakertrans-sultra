@@ -1,0 +1,35 @@
+/* Keep all content visible and interactive without motion support. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes rise-in {
+    from { opacity: 0; transform: translateY(var(--rise, 8px)); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+  }
+  @keyframes settle-in {
+    from { opacity: 0; transform: scale(.98); }
+  }
+
+  /* Entrance cues belong to the new content, leaving navigation stationary. */
+  main.is-entering:not(.page-shell--home) { animation: fade-in 200ms ease-out; }
+  .detail-pane.is-entering { animation: fade-in 150ms ease-out; }
+
+  .is-entering .hero-copy > * {
+    --rise: 14px;
+    animation: rise-in 360ms var(--ease) backwards;
+  }
+  .is-entering .hero-lead { animation-delay: 50ms; }
+  .is-entering .hero-copy .row-wrap { animation-delay: 100ms; }
+  .is-entering .hero-trust-inline { animation-delay: 150ms; }
+  .is-entering .hero-visual__frame { animation: settle-in 440ms var(--ease) 60ms backwards; }
+
+  .modal-backdrop.is-entering { animation: fade-in 150ms ease-out; }
+  .modal-backdrop.is-entering .modal-card { animation: rise-in 200ms var(--ease); }
+  .toast { --rise: -8px; animation: rise-in 200ms var(--ease); }
+
+  /* Reuse the button's 150ms color transition for press feedback. */
+  .btn { transition-property: background, border-color, color, scale; }
+  .btn:active:not(:disabled) { scale: .98; }
+  .btn > span + .icon:last-child { transition: translate 150ms ease-out; }
+  .btn:is(:hover, :focus-visible):not(:disabled) > span + .icon:last-child { translate: 3px 0; }
+}
