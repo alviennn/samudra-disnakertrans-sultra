@@ -12,6 +12,14 @@ Portal ketenagakerjaan resmi **Dinas Tenaga Kerja dan Transmigrasi Provinsi Sula
 
 ```text
 samudera/
+|-- apps/
+|   |-- web/              # Frontend Next.js + TypeScript + Tailwind CSS (kerangka siap pakai)
+|   `-- api/              # Backend NestJS + TypeScript modular monolith (kerangka siap pakai)
+|-- packages/
+|   `-- shared/           # Tipe, konstanta wilayah, Unified Gap Taxonomy, dan validator bersama
+|-- infra/
+|   |-- nginx/            # Konfigurasi reverse proxy Nginx (default.conf)
+|   `-- scripts/          # Skrip utilitas operasional
 |-- .sdd/                 # Skrip deterministik SDD (route_lane.py, validate-vault.py)
 |-- docs/
 |   `-- vault/            # Living Vault SDD (PRD.md, INTENT.md, changes/*)
@@ -20,6 +28,10 @@ samudera/
 |   |-- js/               # State, dataset simulasi, chrome, dan layar modular
 |   `-- styles/           # Design tokens & stylesheet modular
 |-- tests/                # Unit test Node.js (filter lokasi nasional & escaping)
+|-- docker-compose.yml    # Layanan lokal PostgreSQL 16, Redis 7, dan profil Nginx
+|-- .env.example          # Template variabel lingkungan (tanpa rahasia)
+|-- package.json          # Workspace monorepo root
+|-- pnpm-workspace.yaml   # Definisi workspace pnpm
 |-- AGENTS.md             # Aturan kerja universal lintas agen & catatan keputusan
 |-- CLAUDE.md             # Pointer aturan agen untuk Claude Code
 `-- DESIGN.md             # Spesifikasi Design System 18 bagian & audit kontras WCAG AA

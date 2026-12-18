@@ -1,0 +1,6 @@
+{
+  "name": "@samudera/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SAMUDRA Frontend (Next.js + TypeScript + Tailwind CSS)"
+}

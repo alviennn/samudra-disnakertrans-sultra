@@ -1,0 +1,17 @@
+{
+  "name": "samudera-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Portal Ketenagakerjaan Resmi Disnakertrans Provinsi Sulawesi Tenggara (SAMUDRA)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "test:prototype": "node --test tests/national-locations.test.cjs",
+    "vault:check": "python .sdd/validate-vault.py . --change actor-flow-v4"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
