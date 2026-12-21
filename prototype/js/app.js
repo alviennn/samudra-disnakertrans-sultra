@@ -57,6 +57,7 @@
   appEl.addEventListener('click', e => {
     if (e.target.id === 'modal-backdrop') { state.activeModal = null; render(); return; }
     if (e.target.id === 'emp-drawer-backdrop') { state.employer.drawerOpen = false; render(); return; }
+    if (e.target.id === 'ad-drawer-backdrop') { state.admin.verDrawerOpen = false; state.admin.repDrawerOpen = false; render(); return; }
     const locMenu = document.getElementById('loc-menu');
     const locBox = document.getElementById('loc-combobox');
     if (locMenu && locBox) {
@@ -94,7 +95,7 @@
         if (inp) inp.setAttribute('aria-expanded', 'false');
       }
     }
-    const el = e.target.closest('[data-nav],[data-logout],[data-scroll-jobfair],[data-open-event],[data-rsvp-event],[data-open-job],[data-start-apply],[data-open-company],[data-select-job],[data-toggle-save],[data-remove-closed],[data-trigger-redirect],[data-trigger-report],[data-close-modal],[data-confirm-redirect],[data-report-reason],[data-confirm-report],[data-auth-role],[data-toggle-pass],[data-toast],[data-prof-tab],[data-toggle-more-bio],[data-toggle-opt-docs],[data-remove-photo],[data-toggle-exp-form],[data-edit-exp],[data-add-exp],[data-del-exp],[data-toggle-edu-form],[data-edit-edu],[data-toggle-edu-score],[data-add-edu],[data-del-edu],[data-toggle-cert-form],[data-edit-cert],[data-remove-cert-img],[data-add-cert],[data-del-cert],[data-add-lang],[data-del-lang],[data-print-cv],[data-del-skill],[data-add-skill],[data-del-cv],[data-sim-upload-cv],[data-clear-filters],[data-apply-source],[data-submit-apply],[data-copy-ref],[data-saved-tab],[data-proto-step],[data-proto-toggle],[data-rescan-ocr],[data-toggle-net-err],[data-emp-open-drawer],[data-emp-close-drawer],[data-emp-toggle-job],[data-emp-filter-triage],[data-emp-open-recap],[data-emp-reset-cover]');
+    const el = e.target.closest('[data-nav],[data-logout],[data-scroll-jobfair],[data-open-event],[data-rsvp-event],[data-open-job],[data-start-apply],[data-open-company],[data-select-job],[data-toggle-save],[data-remove-closed],[data-trigger-redirect],[data-trigger-report],[data-close-modal],[data-confirm-redirect],[data-report-reason],[data-confirm-report],[data-auth-role],[data-toggle-pass],[data-toast],[data-prof-tab],[data-toggle-more-bio],[data-toggle-opt-docs],[data-remove-photo],[data-toggle-exp-form],[data-edit-exp],[data-add-exp],[data-del-exp],[data-toggle-edu-form],[data-edit-edu],[data-toggle-edu-score],[data-add-edu],[data-del-edu],[data-toggle-cert-form],[data-edit-cert],[data-remove-cert-img],[data-add-cert],[data-del-cert],[data-add-lang],[data-del-lang],[data-print-cv],[data-del-skill],[data-add-skill],[data-del-cv],[data-sim-upload-cv],[data-clear-filters],[data-apply-source],[data-submit-apply],[data-copy-ref],[data-saved-tab],[data-proto-step],[data-proto-toggle],[data-rescan-ocr],[data-toggle-net-err],[data-emp-open-drawer],[data-emp-close-drawer],[data-emp-toggle-job],[data-emp-filter-triage],[data-emp-open-recap],[data-emp-reset-cover],[data-admin-logout],[data-ad-open-ver],[data-ad-open-rep],[data-ad-close-drawer],[data-ad-resolve-dup],[data-ad-sim-import]');
     if (!el) return;
     if (el.tagName === 'A') e.preventDefault();
 
@@ -405,6 +406,52 @@
       showToast('Foto sampul dikembalikan ke default (tersinkron ke halaman publik 07B).');
       return render();
     }
+    if (d.adminLogout !== undefined) {
+      state.admin.verDrawerOpen = false;
+      state.admin.repDrawerOpen = false;
+      showToast('Sesi Admin Disnakertrans berakhir.');
+      return navigate('ad01a');
+    }
+    if (d.adOpenVer) {
+      state.admin.selectedVerId = d.adOpenVer;
+      state.admin.verDrawerOpen = true;
+      state.admin.repDrawerOpen = false;
+      if (state.screen !== 'ad02') return navigate('ad02');
+      return render();
+    }
+    if (d.adOpenRep) {
+      state.admin.selectedRepId = d.adOpenRep;
+      state.admin.repDrawerOpen = true;
+      state.admin.verDrawerOpen = false;
+      if (state.screen !== 'ad03a') return navigate('ad03a');
+      return render();
+    }
+    if (d.adCloseDrawer !== undefined) {
+      state.admin.verDrawerOpen = false;
+      state.admin.repDrawerOpen = false;
+      return render();
+    }
+    if (d.adResolveDup) {
+      const sk = state.admin.seekers.find(s => s.id === d.adResolveDup);
+      if (sk) {
+        sk.quality = 'clean';
+        showToast(`Audit duplikat untuk ${sk.name} selesai & dicatat di Audit Log.`);
+        return render();
+      }
+    }
+    if (d.adSimImport !== undefined) {
+      state.admin.ak1Batches.unshift({
+        id: 'imp-' + Date.now(),
+        title: 'Impor AK-1 Disnaker Kab. Muna',
+        file: 'Batch_AK1_Muna_Des2026.csv',
+        ok: 215,
+        total: 215,
+        status: 'success',
+        date: '21 Des 2026'
+      });
+      showToast('Batch AK-1 Kab. Muna (215/215 valid) selesai diproses oleh queue worker.');
+      return render();
+    }
   });
 
   /* Delegated submit, input & change listeners */
@@ -517,6 +564,36 @@
       showToast('Rekap Agregat & Unified Gap Taxonomy terkirim ke laporan Disnakertrans.');
       render();
     }
+    else if (id === 'ad01a') {
+      showToast('Berhasil masuk sebagai Admin Disnakertrans Sultra.');
+      navigate('ad01b');
+    }
+    else if (id === 'ad-ver-decision') {
+      const v = state.admin.verifications.find(x => x.id === state.admin.selectedVerId);
+      if (v) {
+        const chosen = form.querySelector('input[name="ver-decision"]:checked')?.value || 'revision';
+        if (v.selfRegistered && chosen === 'verified') {
+          showToast('Blokir Anti Self-Approval: persetujuan wajib dilakukan petugas lain.');
+          return;
+        }
+        v.status = chosen;
+        v.note = (document.getElementById('ad-ver-note')?.value || '').trim();
+        state.admin.verDrawerOpen = false;
+        showToast(`Keputusan verifikasi untuk ${v.name} disimpan & dicatat di Audit Log.`);
+        render();
+      }
+    }
+    else if (id === 'ad-rep-decision') {
+      const r = state.admin.reports.find(x => x.id === state.admin.selectedRepId);
+      if (r) {
+        const act = form.querySelector('input[name="rep-action"]:checked')?.value || 'takedown';
+        r.status = 'resolved';
+        r.resolution = (document.getElementById('ad-rep-reason')?.value || '').trim();
+        state.admin.repDrawerOpen = false;
+        showToast(act === 'takedown' ? `Lowongan "${r.jobTitle}" dinonaktifkan & tercatat di Audit Log.` : `Laporan "${r.jobTitle}" ditutup dan dicatat di Audit Log.`);
+        render();
+      }
+    }
   });
 
   appEl.addEventListener('input', e => {
@@ -538,6 +615,14 @@
     } else if (t.id === 'dir-search') {
       state.dirQuery = t.value; render();
       const el = document.getElementById('dir-search');
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    } else if (t.id === 'ad-ver-search') {
+      state.admin.verQuery = t.value; render();
+      const el = document.getElementById('ad-ver-search');
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    } else if (t.id === 'ad-seeker-search') {
+      state.admin.seekerQuery = t.value; render();
+      const el = document.getElementById('ad-seeker-search');
       if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
     }
   });
@@ -609,6 +694,26 @@
       };
       reader.readAsDataURL(t.files[0]);
     }
+    else if (t.dataset.adVerFilter !== undefined) { state.admin.verFilter = t.value; render(); }
+    else if (t.dataset.adRepFilter !== undefined) { state.admin.repFilter = t.value; render(); }
+    else if (t.dataset.adSeekerFilter !== undefined) { state.admin.seekerFilter = t.value; render(); }
+    else if (t.dataset.adStatPeriod !== undefined) { state.admin.statPeriod = t.value; render(); }
+    else if (t.dataset.adStatRegion !== undefined) { state.admin.statRegion = t.value; render(); }
+    else if (t.dataset.adStatSector !== undefined) { state.admin.statSector = t.value; render(); }
+    else if (t.dataset.adUploadAk1 !== undefined && t.files && t.files[0]) {
+      const f = t.files[0];
+      state.admin.ak1Batches.unshift({
+        id: 'imp-' + Date.now(),
+        title: 'Impor AK-1 Unggahan Admin',
+        file: f.name,
+        ok: 184,
+        total: 184,
+        status: 'success',
+        date: '21 Des 2026'
+      });
+      showToast(`Berkas "${f.name}" selesai divalidasi (184/184 valid) melalui queue worker.`);
+      render();
+    }
   });
 
   appEl.addEventListener('keydown', e => {
@@ -629,6 +734,7 @@
       }
       if (state.activeModal) { state.activeModal = null; render(); }
       if (state.employer.drawerOpen) { state.employer.drawerOpen = false; render(); }
+      if (state.admin.verDrawerOpen || state.admin.repDrawerOpen) { state.admin.verDrawerOpen = false; state.admin.repDrawerOpen = false; render(); }
     }
     if (e.altKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;

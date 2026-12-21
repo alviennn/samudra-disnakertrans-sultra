@@ -17,6 +17,42 @@
         <span class="brand-agency">Disnakertrans Sultra</span>
       </a>`;
 
+    if (sc === 'ad01a') {
+      return `
+        <header class="site-navbar">
+          <div class="sultra-stripe"><span class="sultra-stripe__teal"></span><span class="sultra-stripe__gold"></span></div>
+          <div class="navbar-inner">
+            ${brand}
+            <div class="row emp-navbar-context" style="gap:10px">
+              <span class="status-text status-text-brand">${icon('shield-check', 'icon-sm')}<span>Portal Internal Admin Disnakertrans</span></span>
+            </div>
+            <div class="nav-right">
+              <a href="#s00" class="btn btn-sm btn-secondary" data-nav="s00">Kembali ke Beranda</a>
+            </div>
+          </div>
+        </header>`;
+    }
+
+    if (sc.startsWith('ad0')) {
+      const ad = state.admin;
+      return `
+        <header class="site-navbar">
+          <div class="sultra-stripe"><span class="sultra-stripe__teal"></span><span class="sultra-stripe__gold"></span></div>
+          <div class="navbar-inner">
+            ${brand}
+            <div class="row emp-navbar-context" style="gap:10px">
+              <span class="status-text status-text-brand">${icon('shield-check', 'icon-sm')}<span>Admin Disnakertrans Sultra</span></span>
+              <span class="muted" style="font-size:13px">·</span>
+              <span style="font-size:13.5px;font-weight:600;color:var(--text-primary)">${ad.officer.name}</span>
+            </div>
+            <div class="nav-right">
+              <a href="#ad05" class="btn btn-sm btn-secondary emp-navbar-sec-btn" data-nav="ad05">Laporan Skill Gap</a>
+              <button type="button" class="btn btn-sm btn-ghost btn-nav-logout" data-admin-logout aria-label="Keluar sesi admin">${icon('log-out', 'icon-sm')}<span>Keluar</span></button>
+            </div>
+          </div>
+        </header>`;
+    }
+
     if (sc.startsWith('p0')) {
       const co = getCompany(state.employer.companyId);
       return `
@@ -24,13 +60,13 @@
           <div class="sultra-stripe"><span class="sultra-stripe__teal"></span><span class="sultra-stripe__gold"></span></div>
           <div class="navbar-inner">
             ${brand}
-            <div class="row" style="gap:10px">
+            <div class="row emp-navbar-context" style="gap:10px">
               <span class="status-text status-text-brand">${icon('building', 'icon-sm')}<span>Portal Perusahaan</span></span>
               <span class="muted" style="font-size:13px">·</span>
               <span style="font-size:13.5px;font-weight:600;color:var(--text-primary)">${co.name}</span>
             </div>
             <div class="nav-right">
-              <a href="#04a" class="btn btn-sm btn-secondary" data-nav="04a">Portal Pencari Kerja</a>
+              <a href="#04a" class="btn btn-sm btn-secondary emp-navbar-sec-btn" data-nav="04a">Portal Pencari Kerja</a>
               <button type="button" class="btn btn-sm btn-ghost btn-nav-logout" data-logout aria-label="Keluar dari akun">${icon('log-out', 'icon-sm')}<span>Keluar</span></button>
             </div>
           </div>

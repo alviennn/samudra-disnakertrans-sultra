@@ -1,6 +1,6 @@
 /* Centralized Prototype State, Helpers & Navigation */
 (function () {
-  const { SULTRA_REGIONS, NATIONAL_LOCATION, COMPANIES, JOBS, SCREENS, EMPLOYER_APPLICANTS } = window.SamudraData;
+  const { SULTRA_REGIONS, NATIONAL_LOCATION, COMPANIES, JOBS, SCREENS, EMPLOYER_APPLICANTS, ADMIN_SEED } = window.SamudraData;
 
   const state = {
     screen: 's00',
@@ -190,6 +190,26 @@
           gapCounts: { 'gap-skill': 4, 'gap-exp': 3, 'gap-cert': 7, 'gap-edu': 1, 'gap-comp': 1, 'gap-loc': 1 }
         }
       }
+    },
+    admin: {
+      officer: { ...ADMIN_SEED.officer },
+      verifications: ADMIN_SEED.verifications.map(v => ({ ...v })),
+      verFilter: 'all',
+      verQuery: '',
+      selectedVerId: 'ver-1',
+      verDrawerOpen: false,
+      reports: ADMIN_SEED.reports.map(r => ({ ...r })),
+      repFilter: 'all',
+      selectedRepId: 'rep-1',
+      repDrawerOpen: false,
+      seekers: ADMIN_SEED.seekers.map(s => ({ ...s })),
+      seekerFilter: 'all',
+      seekerQuery: '',
+      ak1Batches: ADMIN_SEED.ak1Batches.map(b => ({ ...b })),
+      ak1Errors: ADMIN_SEED.ak1Errors.map(e => ({ ...e })),
+      statPeriod: 'Triwulan IV 2026',
+      statRegion: '17 Kab/Kota Sultra (Semua)',
+      statSector: 'Semua Sektor Industri'
     }
   };
 
@@ -242,6 +262,7 @@
   function showToast(msg) {
     const host = document.getElementById('toast-host');
     if (!host) return;
+    while (host.children.length >= 2) host.firstElementChild.remove();
     const el = document.createElement('div');
     el.className = 'toast';
     el.setAttribute('role', 'status');

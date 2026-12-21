@@ -450,7 +450,14 @@
     { id: 'p04a', label: 'P-04A (S-09A) · Kelola Lowongan Perusahaan' },
     { id: 'p04b', label: 'P-04B (S-09B) · Buat Lowongan Baru (Nasional)' },
     { id: 'p05', label: 'P-05 (S-10) · Pelamar Internal & Drawer Triase' },
-    { id: 'p06', label: 'P-06 (S-11) · Rekap Agregat Lowongan Eksternal' }
+    { id: 'p06', label: 'P-06 (S-11) · Rekap Agregat Lowongan Eksternal' },
+    { id: 'ad01a', label: 'AD-01A (S-12A) · Login Admin Disnakertrans' },
+    { id: 'ad01b', label: 'AD-01B (S-12A) · Dashboard Operasional Disnakertrans' },
+    { id: 'ad02', label: 'AD-02 (S-12B) · Verifikasi Legalitas Perusahaan' },
+    { id: 'ad03a', label: 'AD-03A (S-13) · Moderasi Lowongan & Laporan' },
+    { id: 'ad03b', label: 'AD-03B (S-13) · Data Pencari Kerja & Audit Kualitas' },
+    { id: 'ad04', label: 'AD-04 (S-14A) · Impor AK-1 CSV/Excel & Monitoring' },
+    { id: 'ad05', label: 'AD-05 (S-14B) · Statistik & Laporan Skill Gap' }
   ];
 
   const CV_CATALOG = {
@@ -675,5 +682,48 @@
     }
   ];
 
-  window.SamudraData = { SULTRA_REGIONS, NATIONAL_LOCATION, JOB_LOCATIONS, COMPANIES, JOBS, SCREENS, CV_CATALOG, JOB_FAIRS, GAP_TAXONOMY, EMPLOYER_APPLICANTS };
+  const ADMIN_SEED = {
+    officer: { name: 'Hj. Nuraini, S.Sos', role: 'Verifikator & Moderasi', email: 'nuraini.verif@sultraprov.go.id' },
+    verifications: [
+      { id: 'ver-1', name: 'PT Sultra Konstruksi Jaya', nib: '9120201928374', npwp: '03.118.420.9-811.000', pic: 'Hendra Saputra (0812-3301-8890)', region: 'Kab. Konawe (74.02)', sector: 'Konstruksi', docs: 'NIB OSS + NPWP + Surat Tugas PIC Lengkap', submittedAt: '18 Des 2026', submittedBy: 'Registrasi Mandiri Perusahaan', selfRegistered: false, status: 'pending', note: '' },
+      { id: 'ver-2', name: 'CV Maritim Baubau Mandiri', nib: '8120009182736', npwp: '02.774.119.4-816.000', pic: 'La Ode Irwan (0852-4190-2210)', region: 'Kota Baubau (74.72)', sector: 'Perdagangan & UMKM', docs: 'Unggah ulang scan NPWP jelas', submittedAt: '17 Des 2026', submittedBy: 'Registrasi Mandiri Perusahaan', selfRegistered: false, status: 'revision', note: 'Foto NPWP sebelumnya terpotong pada sudut kanan.' },
+      { id: 'ver-3', name: 'PT Kendari Niaga Sejahtera', nib: '9120112233445', npwp: '01.992.401.2-811.000', pic: 'Dewi Anggraini (0821-5521-9040)', region: 'Kota Kendari (74.71)', sector: 'Logistik Maritim', docs: 'NIB OSS + NPWP Lengkap (Dibantu input oleh Hj. Nuraini)', submittedAt: '16 Des 2026', submittedBy: 'Hj. Nuraini, S.Sos', selfRegistered: true, status: 'pending', note: '' },
+      { id: 'ver-4', name: 'UD Sumber Pangan Kolaka', nib: '9120334455667', npwp: '04.221.810.5-815.000', pic: 'Ahmad Fauzi (0853-8812-0014)', region: 'Kab. Kolaka (74.01)', sector: 'Perdagangan & UMKM', docs: 'NIB OSS + NPWP Lengkap', submittedAt: '15 Des 2026', submittedBy: 'Registrasi Mandiri Perusahaan', selfRegistered: false, status: 'pending', note: '' },
+      { id: 'ver-5', name: 'PT Sulawesi Energi Nusantara', nib: '9120304821904', npwp: '02.419.882.1-811.000', pic: 'Rendra Wijaya (0401-319-8820)', region: 'Kab. Konawe (74.02)', sector: 'Pertambangan & Energi', docs: 'NIB OSS + NPWP + PIC Terverifikasi', submittedAt: '10 Des 2026', submittedBy: 'Registrasi Mandiri Perusahaan', selfRegistered: false, status: 'verified', note: 'Dokumen valid sesuai OSS RBA.' }
+    ],
+    reports: [
+      { id: 'rep-1', jobTitle: 'Staf Operasional Gudang', company: 'PT Global Jaya Abadi', region: 'Kota Kendari (74.71)', reason: 'Meminta pungutan biaya / transfer uang pendaftaran', count: 3, priority: 'Tinggi', status: 'open', chronology: 'Kontak yang tertera meminta biaya administrasi sebesar Rp 250.000 sebelum jadwal wawancara melalui pesan pribadi.', resolution: '' },
+      { id: 'rep-2', jobTitle: 'Admin Proyek Lapangan', company: 'CV Bintang Timur', region: 'Kab. Konawe (74.02)', reason: 'Tautan eksternal rusak / mengarah ke situs mencurigakan', count: 1, priority: 'Tinggi', status: 'open', chronology: 'Tautan redirect eksternal mengarahkan ke formulir tidak resmi yang meminta foto KTP dan OTP bank.', resolution: '' },
+      { id: 'rep-3', jobTitle: 'Kurir Logistik Sultra', company: 'PT Cepat Kirim', region: 'Kota Baubau (74.72)', reason: 'Informasi gaji atau lokasi penempatan menyesatkan', count: 1, priority: 'Sedang', status: 'open', chronology: 'Lowongan tertulis penempatan Kota Baubau namun saat dihubungi diarahkan ke luar provinsi tanpa biaya transport.', resolution: '' },
+      { id: 'rep-4', jobTitle: 'Operator Produksi', company: 'PT Sumber Alam', region: 'Kab. Kolaka (74.01)', reason: 'Indikasi pungutan biaya seragam di awal', count: 2, priority: 'Tinggi', status: 'resolved', chronology: 'Sudah diverifikasi dan terbukti memungut biaya di muka.', resolution: 'Lowongan dinonaktifkan oleh Admin dan surat peringatan dikirim ke PIC.' }
+    ],
+    seekers: [
+      { id: 'sk-1', name: 'Budi Santoso', nikMasked: '7471********0003', region: 'Kota Kendari (74.71)', edu: 'SMK Teknik · Profil 85%', source: 'Registrasi Web', quality: 'clean' },
+      { id: 'sk-2', name: 'Rina Puspitasari', nikMasked: '7371********0007', region: 'Kab. Konawe (74.02)', edu: 'D3 Akuntansi · Profil 90%', source: 'Domisili Sultra', quality: 'clean' },
+      { id: 'sk-3', name: 'La Ode Irfansyah', nikMasked: '7472********0019', region: 'Kota Baubau (74.72)', edu: 'SMA IPS · Profil 35%', source: 'Impor AK-1', quality: 'incomplete' },
+      { id: 'sk-4', name: 'Muhammad Fadli', nikMasked: '7401********0042', region: 'Kab. Kolaka (74.01)', edu: 'SMK Otomotif · Profil 75%', source: 'Registrasi Web', quality: 'duplicate' },
+      { id: 'sk-5', name: 'Siti Rahmawati', nikMasked: '7405********0011', region: 'Kab. Konawe Selatan (74.05)', edu: 'S1 Kesehatan Masyarakat · Profil 95%', source: 'Registrasi Web', quality: 'clean' },
+      { id: 'sk-6', name: 'Yusuf Pratama', nikMasked: '7402********0088', region: 'Kab. Konawe (74.02)', edu: 'SMK Listrik · Profil 40%', source: 'Impor AK-1', quality: 'duplicate' }
+    ],
+    ak1Batches: [
+      { id: 'imp-1', title: 'Impor AK-1 Disnaker Kab. Kolaka', file: 'Batch_AK1_Kolaka_Des2026.csv', ok: 342, total: 348, status: 'partial', date: '18 Des 2026' },
+      { id: 'imp-2', title: 'Impor AK-1 Kota Kendari', file: 'Batch_AK1_Kendari_Nov2026.xlsx', ok: 510, total: 510, status: 'success', date: '29 Nov 2026' },
+      { id: 'imp-3', title: 'Impor AK-1 Kab. Konawe', file: 'Batch_AK1_Konawe_Nov2026.csv', ok: 388, total: 388, status: 'success', date: '19 Nov 2026' }
+    ],
+    ak1Errors: [
+      { row: '#42', nik: '740108120599001', error: 'NIK hanya 15 digit (wajib 16 digit)', action: 'Lengkapi 1 digit akhir pada file sumber' },
+      { row: '#108', nik: '7499041508980002', error: 'Kode wilayah 74.99 di luar daftar 74.01-74.72', action: 'Sesuaikan kode Kab/Kota Sultra Kemendagri' },
+      { row: '#177', nik: '7401082001970004', error: 'Kolom Pendidikan kosong', action: 'Isi jenjang pendidikan terakhir (SD-S2/BLK)' },
+      { row: '#214', nik: '7401081403950009', error: 'Hash NIK duplikat dengan akun web aktif', action: 'Gabungkan status AK-1 tanpa buat akun ganda' }
+    ],
+    topMissingSkills: [
+      { skill: 'Sertifikat AK3 Umum (Kemnaker RI)', sector: 'Pertambangan & Konstruksi', cases: 214, share: '14,6%' },
+      { skill: 'SIO Operator Excavator / Crane', sector: 'Pertambangan & Logistik', cases: 186, share: '12,7%' },
+      { skill: 'Perawatan Panel PLC & Listrik Industri', sector: 'Pengolahan Mineral', cases: 142, share: '9,7%' },
+      { skill: 'Administrasi Pajak & Brevet A/B', sector: 'Keuangan & Pelabuhan', cases: 98, share: '6,7%' },
+      { skill: 'Bahasa Inggris Teknis & Ekspor', sector: 'Maritim & Pariwisata', cases: 74, share: '5,0%' }
+    ]
+  };
+
+  window.SamudraData = { SULTRA_REGIONS, NATIONAL_LOCATION, JOB_LOCATIONS, COMPANIES, JOBS, SCREENS, CV_CATALOG, JOB_FAIRS, GAP_TAXONOMY, EMPLOYER_APPLICANTS, ADMIN_SEED };
 })();
