@@ -8,6 +8,11 @@ from pathlib import Path, PureWindowsPath
 
 
 HIGH_RISK_TERMS = (
+    "migrasi",
+    "perubahan techstack",
+    "ganti techstack",
+    "switch tech stack",
+    "legacy rebuild",
     "migration",
     "migrate",
     "schema",
@@ -259,7 +264,10 @@ def route_task(
         "reasons": reasons,
         "vault_mode": meta["vault_mode"],
         "gates": meta["gates"],
-        "next_step": meta["next_step"],
+        "next_step": meta["next_step"] + (
+            " For visible UI, follow the sdd-lifecycle UI quality gate before design"
+            " and verify the rendered result before completion, even with --skip-spec."
+        ),
     }
 
 

@@ -1,3 +1,6 @@
+# Local SDD planning notes (keep root /docs/ local per dhurva-sdd)
+/docs/
+
 # Logs & local debug
 debug.log
 *.log

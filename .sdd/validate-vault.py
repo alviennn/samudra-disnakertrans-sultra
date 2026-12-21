@@ -83,6 +83,53 @@ def resolve_vault_files(project: Path, change: str | None = None) -> tuple[Path,
     return vault / "INTENT.md", vault / "UNITS.md"
 
 
+def unit_id(value):
+    if not isinstance(value, str) or not re.fullmatch(r"(?:U-)?[A-Za-z0-9][\w.-]*", value):
+        raise ValueError("Invalid Unit ID")
+    value = value.removeprefix("U-")
+    return str(int(value)) if value.isdecimal() else value
+
+
+def read_plan(path, selected=None):
+    """Read only the requested Unit, or assemble all Units for global checks."""
+    text = path.read_text(encoding="utf-8-sig")
+    target = unit_id(selected) if selected is not None else None
+    heading = r"(?m)^##\s+Unit\s+([\w.-]+)(?::[^\n]*)?$"
+    if "<!-- sdd:units-v1 -->" not in text:
+        if target is None:
+            return text
+        headers = list(re.finditer(heading, text))
+        for i, match in enumerate(headers):
+            if unit_id(match[1]) == target:
+                end = headers[i + 1].start() if i + 1 < len(headers) else len(text)
+                return text[match.start():end]
+        raise ValueError("Unit not found")
+
+    directory = path.parent / "units"
+    if directory.resolve() != path.parent.resolve() / "units":
+        raise ValueError("Unit directory must be local")
+    entries = {}
+    for label, link in re.findall(r"\[(U-[\w.-]+)\]\(([^)]+)\)", text):
+        key = unit_id(label)
+        if link != f"units/{label}.md" or key in entries:
+            raise ValueError("Invalid or duplicate Unit link: " + label)
+        entries[key] = path.parent / link
+    if not entries or (target is not None and target not in entries):
+        raise ValueError("No matching Unit in index")
+    if target is None and set(directory.glob("U-*.md")) != set(entries.values()):
+        raise ValueError("Missing or unindexed Unit file")
+    parts = []
+    for key in ([target] if target else entries):
+        file = entries[key]
+        if file.is_symlink() or file.resolve().parent != directory.resolve():
+            raise ValueError("Invalid Unit path")
+        body = file.read_text(encoding="utf-8-sig")
+        if re.findall(heading, body) != [key]:
+            raise ValueError("Unit heading does not match " + file.name)
+        parts.append(body)
+    return "\n\n".join(parts)
+
+
 def parse_unit_file_map(units_text: str) -> dict[str, list[str]]:
     unit_patterns: dict[str, list[str]] = {}
     current_unit: str | None = None
@@ -195,7 +242,7 @@ def analyze_diff(project: Path, units_text: str, base: str | None = None) -> tup
 def validate(project: Path, close: bool = False, unit: str | None = None, change: str | None = None) -> list[str]:
     intent_path, units_path = resolve_vault_files(project, change=change)
     intent = intent_path.read_text(encoding="utf-8-sig")
-    units = units_path.read_text(encoding="utf-8-sig")
+    units = read_plan(units_path)
     ids = re.findall(r"^\s*[-*]\s+(?:\[[ xX]\]\s+)?(AC-\d+)\b", intent, re.M)
     issues = []
     if not ids or len(ids) != len(set(ids)):
@@ -270,12 +317,17 @@ if __name__ == "__main__":
 
     diff_report = None
     try:
-        errors = validate(args.project, args.close, args.unit, args.change)
+        selected = args.unit
+        if selected and selected.startswith("U-"):
+            _, plan = resolve_vault_files(args.project, change=args.change)
+            if "<!-- sdd:units-v1 -->" in plan.read_text(encoding="utf-8-sig"):
+                selected = unit_id(selected)
+        errors = validate(args.project, args.close, selected, args.change)
         if args.diff:
             _, units_path = resolve_vault_files(args.project, change=args.change)
-            diff_report, diff_errors = analyze_diff(args.project, units_path.read_text(encoding="utf-8-sig"), base=args.base)
+            diff_report, diff_errors = analyze_diff(args.project, read_plan(units_path), base=args.base)
             errors.extend(diff_errors)
-    except (OSError, UnicodeError) as exc:
+    except (OSError, ValueError) as exc:
         errors = [str(exc)]
 
     if args.json:
